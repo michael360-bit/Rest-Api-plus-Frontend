@@ -128,6 +128,48 @@ app.put('/tests/:id', (req, res) => {
   res.json(tests[index]);
 });
 
+app.delete('/tests/:id', (req, res) => {
+  const testId = parseId(req.params.id);
+  if (testId === null) {
+    return res.status(400).json({ error: 'id must be a positive whole number' });
+  }
+
+  const index = tests.findIndex((test) => test.id === testId);
+  if (index === -1) {
+    return res.status(404).json({ error: 'Test not found' });
+  }
+
+  tests.splice(index, 1);
+
+  res.status(204).end();
+});
+
+// 1. Catch-all: runs when no route above matched
+app.use((req, res) => {
+  res.status(404).json({ error: 'Route not found' });
+});
+
+// 2. Error handler: Express recognises it by its four parameters
+app.use((err, req, res, next) => {
+  // Malformed JSON body (e.g. a missing brace) rejected by express.json()
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: 'Invalid JSON in request body' });
+  }
+
+  // Other client errors that Express flags with a 4xx status (e.g. body too large)
+  if (err.status && err.status >= 400 && err.status < 500) {
+    return res.status(err.status).json({ error: err.message });
+  }
+
+  // Anything unexpected: log it for yourself, reveal nothing to the client
+  console.error(err);
+  res.status(500).json({ error: 'Internal server error' });
+});
+
+app.listen(port, () => {
+  console.log(`server running at localhost:${port}`);
+});
+
 app.listen(port, () => {
     console.log(`server running at localhost:${port}`)
 });
