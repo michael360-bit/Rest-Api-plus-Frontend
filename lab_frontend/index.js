@@ -15,6 +15,8 @@ const API_URL = process.env.API_URL;
 app.set('view engine', 'ejs');
 
 app.use(express.static('public'));
+
+app.use(express.urlencoded({ extended: true }));
   
   app.get('/', (req, res) => {
     res.redirect('/tests');
@@ -29,8 +31,14 @@ app.use(express.static('public'));
     }
   });
 
-  // NOTE for Step 6: register '/tests/new' ABOVE this route,
-// or Express will treat "new" as an id.
+  app.get('/tests/new', (req, res) => {
+    res.render('tests/new', {
+      title: 'Add test',
+      errors: [],
+      values: {},
+    });
+  });
+
 app.get('/tests/:id', async (req, res) => {
   try {
     const { data: test } = await axios.get(`${API_URL}/tests/${req.params.id}`);
@@ -39,6 +47,40 @@ app.get('/tests/:id', async (req, res) => {
     handleError(res, err);
   }
 });
+
+app.post('/tests', async (req, res) => {
+    try {
+      const { name, category, sampleType, container, turnaroundHours } = req.body;
+  
+      // Build the payload by hand. Form values are strings, so convert the hours.
+      const payload = {
+        name,
+        category,
+        sampleType,
+        container,
+        turnaroundHours: Number(turnaroundHours),
+      };
+  
+      const { data: created } = await axios.post(`${API_URL}/tests`, payload);
+  
+      // Post/Redirect/Get: refreshing the next page won't resubmit the form
+      res.redirect(`/tests/${created.id}`);
+    } catch (err) {
+      // The API rejected the data: show the form again so the user can fix it
+      const body = err.response?.data;
+      if (err.response?.status === 400 && (body?.errors || body?.error)) {
+        const errors = body.errors ?? [body.error];
+        return res.status(400).render('tests/new', {
+          title: 'Add test',
+          errors,
+          values: req.body,
+        });
+      }
+  
+      // Anything else (API down, 500, a bug) uses the shared error pages
+      handleError(res, err);
+    }
+  });
 
   app.use((req, res) => {
     renderError(res, 404, 'That page does not exist.');
