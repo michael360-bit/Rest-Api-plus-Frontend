@@ -1,4 +1,7 @@
 <%- include('../partials/header') %>
+<% if (deleted) { %>
+    <div class="alert alert-success">Test deleted.</div>
+    <% }%>
 
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1 class="h3 mb-0">All tests <span class="badge bg-secondary">

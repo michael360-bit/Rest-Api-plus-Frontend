@@ -1,0 +1,25 @@
+<%- include('../partials/header') %>
+
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/tests">All tests</a></li>
+            <li class="breadcrumb-item"><a href="/tests/<%= testId %>">Test <%= testId %></a></li>
+            <li class="breadcrumb-item active" aria-current="page">Edit</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header">
+                    <h1 class="h4 mb-0">Edit test</h1>
+                </div>
+                <div class="card-body">
+                    <%- include('../partials/test-form', { action: '/tests/' + testId + '/edit' ,
+                        submitLabel: 'Save changes' , cancelHref: '/tests/' + testId }) %>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <%- include('../partials/footer') %>

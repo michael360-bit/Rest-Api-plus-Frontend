@@ -1,6 +1,8 @@
 <%- include('../partials/header') %>
 
     <nav aria-label="breadcrumb">
+        <% if (saved) { %>
+            <div class="alert alert-success">Changes saved.</div>   <% } %>
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="/tests">All tests</a></li>
             <li class="breadcrumb-item active" aria-current="page">
@@ -48,8 +50,13 @@
             </dl>
         </div>
 
-        <div class="card-footer">
+        <div class="card-footer d-flex gap-2">
             <a href="/tests" class="btn btn-outline-secondary">Back to all tests</a>
+            <a href="/tests/<%= test.id %>/edit" class="btn btn-primary ms-auto">Edit</a>
+            <form action="/tests/<%= test.id %>/delete" method="POST"
+                onsubmit="return confirm('Delete this test? This cannot be undone.');">
+                <button type="submit" class="btn btn-danger">Delete</button>
+            </form>    
         </div>
     </div>
 

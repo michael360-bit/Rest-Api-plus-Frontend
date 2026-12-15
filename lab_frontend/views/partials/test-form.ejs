@@ -1,0 +1,55 @@
+<% if (errors.length> 0) { %>
+    <div class="alert alert-danger">
+        <p class="mb-1 fw-bold">Please fix the following:</p>
+        <ul class="mb-0">
+            <% errors.forEach((error)=> { %>
+                <li>
+                    <%= error %>
+                </li>
+                <% }) %>
+        </ul>
+    </div>
+    <% } %>
+
+        <form action="<%= action %>" method="POST">
+            <div class="mb-3">
+                <label for="name" class="form-label">Test name</label>
+                <input type="text" class="form-control" id="name" name="name" value="<%= values.name || '' %>" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="category" class="form-label">Category</label>
+                <input type="text" class="form-control" id="category" name="category" list="category-options"
+                    value="<%= values.category || '' %>" required>
+                <datalist id="category-options">
+                    <option value="chemical pathology">
+                    <option value="haematology">
+                    <option value="microbiology">
+                    <option value="parasitology">
+                    <option value="serology">
+                </datalist>
+            </div>
+
+            <div class="mb-3">
+                <label for="sampleType" class="form-label">Sample type</label>
+                <input type="text" class="form-control" id="sampleType" name="sampleType"
+                    value="<%= values.sampleType || '' %>" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="container" class="form-label">Container</label>
+                <input type="text" class="form-control" id="container" name="container"
+                    value="<%= values.container || '' %>" required>
+            </div>
+
+            <div class="mb-4">
+                <label for="turnaroundHours" class="form-label">Turnaround time (hours)</label>
+                <input type="number" class="form-control" id="turnaroundHours" name="turnaroundHours" min="1" step="1"
+                    value="<%= values.turnaroundHours || '' %>" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                <%= submitLabel %>
+            </button>
+            <a href="<%= cancelHref %>" class="btn btn-outline-secondary">Cancel</a>
+            </form>

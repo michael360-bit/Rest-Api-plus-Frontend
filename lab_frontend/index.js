@@ -25,7 +25,7 @@ app.use(express.urlencoded({ extended: true }));
   app.get('/tests', async (req, res) => {
     try {
       const { data: tests } = await axios.get(`${API_URL}/tests`);
-      res.render('tests/index', { title: 'All tests', tests });
+      res.render('tests/index', { title: 'All tests', tests, deleted: req.query.deleted === '1' });
     } catch (err) {
       handleError(res, err);
     }
@@ -42,7 +42,7 @@ app.use(express.urlencoded({ extended: true }));
 app.get('/tests/:id', async (req, res) => {
   try {
     const { data: test } = await axios.get(`${API_URL}/tests/${req.params.id}`);
-    res.render('tests/show', { title: test.name, test });
+    res.render('tests/show', { title: test.name, test, saved: req.query.saved === '1' });
   } catch (err) {
     handleError(res, err);
   }
@@ -80,7 +80,62 @@ app.post('/tests', async (req, res) => {
       // Anything else (API down, 500, a bug) uses the shared error pages
       handleError(res, err);
     }
-  });
+});
+  
+// Show the edit form, pre-filled from the API
+app.get('/tests/:id/edit', async (req, res) => {
+  try {
+    const { data: test } = await axios.get(`${API_URL}/tests/${req.params.id}`);
+    res.render('tests/edit', {
+      title: `Edit ${test.name}`,
+      testId: req.params.id,
+      errors: [],
+      values: test,
+    });
+  } catch (err) {
+    handleError(res, err);
+  }
+});
+
+// Save the edit: the browser sends POST, this server sends PUT to the API
+app.post('/tests/:id/edit', async (req, res) => {
+  const { id } = req.params;
+  try {
+    const { name, category, sampleType, container, turnaroundHours } = req.body;
+
+    const payload = {
+      name,
+      category,
+      sampleType,
+      container,
+      turnaroundHours: Number(turnaroundHours),
+    };
+
+    await axios.put(`${API_URL}/tests/${id}`, payload);
+    res.redirect(`/tests/${id}?saved=1`);
+  } catch (err) {
+    const body = err.response?.data;
+    if (err.response?.status === 400 && (body?.errors || body?.error)) {
+      return res.status(400).render('tests/edit', {
+        title: 'Edit test',
+        testId: id,
+        errors: body.errors ?? [body.error],
+        values: req.body,
+      });
+    }
+    handleError(res, err);
+  }
+});
+
+// Delete: the browser sends POST, this server sends DELETE to the API
+app.post('/tests/:id/delete', async (req, res) => {
+  try {
+    await axios.delete(`${API_URL}/tests/${req.params.id}`);
+    res.redirect('/tests?deleted=1');
+  } catch (err) {
+    handleError(res, err);
+  }
+});
 
   app.use((req, res) => {
     renderError(res, 404, 'That page does not exist.');
