@@ -12,6 +12,8 @@ const port = 4000;
 
 const API_URL = process.env.API_URL;
 
+const CATEGORIES = ['chemical pathology', 'haematology', 'microbiology', 'parasitology', 'serology'];
+
 app.set('view engine', 'ejs');
 
 app.use(express.static('public'));
@@ -24,8 +26,27 @@ app.use(express.urlencoded({ extended: true }));
   
   app.get('/tests', async (req, res) => {
     try {
-      const { data: tests } = await axios.get(`${API_URL}/tests`);
-      res.render('tests/index', { title: 'All tests', tests, deleted: req.query.deleted === '1' });
+      const asText = (value) => (typeof value === 'string' ? value.trim() : '');
+      const category = asText(req.query.category);
+      const q = asText(req.query.q);
+      const sort = asText(req.query.sort);
+  
+      // Only send filters that have a value
+      const params = {};
+      if (category) params.category = category;
+      if (q) params.q = q;
+      if (sort) params.sort = sort;
+  
+      const { data: tests } = await axios.get(`${API_URL}/tests`, { params });
+  
+      res.render('tests/index', {
+        title: 'All tests',
+        tests,
+        deleted: req.query.deleted === '1',
+        categories: CATEGORIES,
+        filters: { category, q, sort },
+        filtered: Boolean(category || q || sort),
+      });
     } catch (err) {
       handleError(res, err);
     }

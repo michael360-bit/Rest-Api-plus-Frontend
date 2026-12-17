@@ -1,52 +1,92 @@
 <%- include('../partials/header') %>
-<% if (deleted) { %>
-    <div class="alert alert-success">Test deleted.</div>
-    <% }%>
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="h3 mb-0">All tests <span class="badge bg-secondary">
-                <%= tests.length %>
-            </span></h1>
-        <a href="/tests/new" class="btn btn-primary">Add test</a>
-    </div>
+    <% if (deleted) { %>
+        <div class="alert alert-success">Test deleted.</div>
+        <% } %>
 
-    <% if (tests.length===0) { %>
-        <div class="alert alert-info">No tests yet. Add the first one.</div>
-        <% } else { %>
-            <div class="table-responsive">
-                <table class="table table-hover align-middle bg-white">
-                    <thead class="table-light">
-                        <tr>
-                            <th>Test</th>
-                            <th>Category</th>
-                            <th>Sample</th>
-                            <th>Container</th>
-                            <th>Turnaround</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <% tests.forEach((test)=> { %>
-                            <tr>
-                                <td><a href="/tests/<%= test.id %>">
-                                        <%= test.name %>
-                                    </a></td>
-                                <td><span class="badge bg-info text-dark text-capitalize">
-                                        <%= test.category %>
-                                    </span></td>
-                                <td class="text-capitalize">
-                                    <%= test.sampleType %>
-                                </td>
-                                <td>
-                                    <%= test.container %>
-                                </td>
-                                <td>
-                                    <%= test.turnaroundHours %> hours
-                                </td>
-                            </tr>
-                            <% }) %>
-                    </tbody>
-                </table>
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h1 class="h3 mb-0">All tests <span class="badge bg-secondary">
+                        <%= tests.length %>
+                    </span></h1>
+                <a href="/tests/new" class="btn btn-primary">Add test</a>
             </div>
-            <% } %>
 
-<%- include('../partials/footer') %>
+            <form action="/tests" method="GET" class="row g-2 mb-4">
+                <div class="col-md-4">
+                    <label for="q" class="visually-hidden">Search by name</label>
+                    <input type="search" class="form-control" id="q" name="q" placeholder="Search by name"
+                        value="<%= filters.q %>">
+                </div>
+
+                <div class="col-md-3">
+                    <label for="category" class="visually-hidden">Category</label>
+                    <select class="form-select text-capitalize" id="category" name="category">
+                        <option value="">All categories</option>
+                        <% categories.forEach((c)=> { %>
+                            <option value="<%= c %>" <%=filters.category.toLowerCase()===c ? 'selected' : '' %>><%= c %>
+                            </option>
+                            <% }) %>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label for="sort" class="visually-hidden">Sort by</label>
+                    <select class="form-select" id="sort" name="sort">
+                        <option value="">Default order</option>
+                        <option value="turnaroundHours" <%=filters.sort==='turnaroundHours' ? 'selected' : '' %>>Fastest
+                            first</option>
+                        <option value="name" <%=filters.sort==='name' ? 'selected' : '' %>>Name A to Z</option>
+                    </select>
+                </div>
+
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary flex-fill">Filter</button>
+                    <a href="/tests" class="btn btn-outline-secondary">Clear</a>
+                </div>
+            </form>
+
+            <% if (tests.length===0) { %>
+                <% if (filtered) { %>
+                    <div class="alert alert-warning">No tests match your filter. <a href="/tests">Clear the filter</a>.
+                    </div>
+                    <% } else { %>
+                        <div class="alert alert-info">No tests yet. Add the first one.</div>
+                        <% } %>
+                            <% } else { %>
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle bg-white">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Test</th>
+                                                <th>Category</th>
+                                                <th>Sample</th>
+                                                <th>Container</th>
+                                                <th>Turnaround</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <% tests.forEach((test)=> { %>
+                                                <tr>
+                                                    <td><a href="/tests/<%= test.id %>">
+                                                            <%= test.name %>
+                                                        </a></td>
+                                                    <td><span class="badge bg-info text-dark text-capitalize">
+                                                            <%= test.category %>
+                                                        </span></td>
+                                                    <td class="text-capitalize">
+                                                        <%= test.sampleType %>
+                                                    </td>
+                                                    <td>
+                                                        <%= test.container %>
+                                                    </td>
+                                                    <td>
+                                                        <%= test.turnaroundHours %> hours
+                                                    </td>
+                                                </tr>
+                                                <% }) %>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <% } %>
+
+                                    <%- include('../partials/footer') %>
