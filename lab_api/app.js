@@ -16,6 +16,8 @@ const tests = [
   
 let nextId = 8; 
 
+const SORTABLE = ['turnaroundHours', 'name'];
+
 function parseId(raw) {
   if (!/^[1-9]\d*$/.test(raw)) return null;
   const id = Number(raw);
@@ -73,7 +75,37 @@ app.get('/', (req, res) => {
 });
 
 app.get('/tests', (req, res) => {
-    res.json(tests);
+  const { category, sampleType, q, sort } = req.query;
+
+  // Query values are strings unless repeated (then arrays), so only accept strings
+  const clean = (value) => (typeof value === 'string' ? value.trim().toLowerCase() : '');
+
+  let result = [...tests];
+
+  if (clean(category)) {
+    result = result.filter((t) => t.category === clean(category));
+  }
+  if (clean(sampleType)) {
+    result = result.filter((t) => t.sampleType === clean(sampleType));
+  }
+  if (clean(q)) {
+    result = result.filter((t) => t.name.toLowerCase().includes(clean(q)));
+  }
+
+  if (typeof sort === 'string' && sort.trim() !== '') {
+    if (!SORTABLE.includes(sort)) {
+      return res.status(400).json({
+        error: `sort must be one of: ${SORTABLE.join(', ')}`,
+      });
+    }
+    result.sort((a, b) =>
+      sort === 'name'
+        ? a.name.localeCompare(b.name)
+        : a.turnaroundHours - b.turnaroundHours
+    );
+  }
+
+  res.json(result);
 });
 
 app.get('/tests/:id', (req, res) => {
